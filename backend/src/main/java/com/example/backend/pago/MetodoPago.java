@@ -1,4 +1,4 @@
-package com.example.backend.Pago.dto;
+package com.example.backend.pago;
 
 public enum MetodoPago {
     TARJETA, EFECTIVO

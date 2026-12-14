@@ -1,5 +1,5 @@
 package com.example.backend.usuario;
 
-public enum Rol {
+public enum RolUsuario {
     HUESPE, ADMIN
 }

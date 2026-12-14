@@ -1,4 +1,12 @@
 package com.example.backend.usuario.dto;
 
-public record UsuarioResponseDTO() {
+import com.example.backend.usuario.RolUsuario;
+
+public record UsuarioResponseDTO(
+        long id,
+        String nombre,
+        String email,
+        String password,
+        RolUsuario rolUsuario
+) {
 }

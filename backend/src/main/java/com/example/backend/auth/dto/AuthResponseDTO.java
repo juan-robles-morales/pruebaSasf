@@ -1,4 +1,7 @@
 package com.example.backend.auth.dto;
 
-public record authResponseDTO() {
+public record AuthResponseDTO(
+        String token,
+        UserLoginResponse usuario
+) {
 }

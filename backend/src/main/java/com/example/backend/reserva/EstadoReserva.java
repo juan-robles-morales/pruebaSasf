@@ -1,4 +1,7 @@
-package com.example.backend.Reserva;
+package com.example.backend.reserva;
 
-public enum Estado {
+public enum EstadoReserva {
+    CONFIRMADA,
+    CANCELADA,
+    COMPLETADA
 }

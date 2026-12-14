@@ -1,4 +1,12 @@
-package com.example.backend.Pago.dto;
+package com.example.backend.pago.dto;
 
-public record PagoRequestDTO() {
+import com.example.backend.pago.EstadoPago;
+import com.example.backend.pago.MetodoPago;
+
+public record PagoRequestDTO(
+        long id,
+        long reservaId,
+        MetodoPago metodo,
+        EstadoPago estado
+) {
 }

@@ -1,11 +1,9 @@
 package com.example.backend.auth.dto;
 
-import com.example.backend.usuario.RolUsuario;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Null;
 
-public record UserRegisterDTO(
+public record UserRegisterRequestDTO(
         @NotBlank(message = "Ingrese un nombe valido")
         String nombre,
 

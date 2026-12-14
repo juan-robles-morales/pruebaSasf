@@ -1,5 +1,5 @@
 package com.example.backend.habitacion;
 
-public enum Estado {
+public enum EstadoHabitacion {
     DISPONIBLE, MANTENIMIENTO
 }
