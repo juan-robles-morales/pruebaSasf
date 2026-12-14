@@ -7,7 +7,7 @@ import java.time.LocalDate;
 public record ReservaResponseDTO(
         long id,
         long usuarioId,
-        int  usuarioNombre,
+        String usuarioNombre,
         long habitacionId,
         int  habitacionNumero,
         int  capacidad,
