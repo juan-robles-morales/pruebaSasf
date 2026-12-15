@@ -5,12 +5,12 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 12345
-      POSTGRES_DB: database
+      POSTGRES_PASSWORD: tu_password
+      POSTGRES_DB: demoDB
     ports:
       - "5431:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata_demo_v2:/var/lib/postgresql/data
 
 volumes:
-  pgdata:
+  pgdata_demo_v2:
