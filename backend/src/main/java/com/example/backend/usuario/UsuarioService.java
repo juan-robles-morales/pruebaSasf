@@ -5,10 +5,10 @@ import com.example.backend.usuario.dto.UsuarioRequestDTO;
 import com.example.backend.usuario.dto.UsuarioResponseDTO;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -18,13 +18,13 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
 
-    @Transactional()
+    @Transactional(readOnly = true)
     public  List<UsuarioResponseDTO> getAll(){
         return usuarioRepository.findAll().stream().
                 map(this::toResponse).toList();
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public UsuarioResponseDTO getById(long id){
         return toResponse(usuarioRepository.findById(id).orElseThrow(EntityNotFoundException::new));
     }

@@ -30,7 +30,8 @@ public class Pago {
     @Column(nullable = false)
     private MetodoPago metodo;
 
-    private LocalDateTime fechaHora;
+    @Column(nullable = false)
+    private LocalDateTime fechaHora = LocalDateTime.now();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

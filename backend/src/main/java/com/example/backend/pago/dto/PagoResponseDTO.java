@@ -9,6 +9,7 @@ public record PagoResponseDTO(
         long reservaId,
         EstadoReserva estadoReserva,
         MetodoPago metodo,
-        EstadoPago estado
+        EstadoPago estado,
+        double monto
 ) {
 }

@@ -19,9 +19,6 @@ public record ReservaRequestDTO(
         @NotNull(message = "La Fecha y hora de salida es obligatoria")
         LocalDate fechaSalida,
 
-        @NotNull(message ="El precio total es obligatorio")
-        double precioTotal,
-
         @Null
         EstadoReserva estado
 ) {
