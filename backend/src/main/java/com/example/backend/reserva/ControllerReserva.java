@@ -2,6 +2,7 @@ package com.example.backend.reserva;
 
 import com.example.backend.reserva.dto.ReservaRequestDTO;
 import com.example.backend.reserva.dto.ReservaResponseDTO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,23 +17,23 @@ public class ControllerReserva {
     private final ReservaService reservaService;
 
     @GetMapping("/{id}")
-    private ResponseEntity<ReservaResponseDTO> getById(@PathVariable long id){
+    public ResponseEntity<ReservaResponseDTO> getById(@PathVariable long id){
         return ResponseEntity.ok(reservaService.getById(id));
     }
 
     @GetMapping()
-    private ResponseEntity<List<ReservaResponseDTO>> getAll(){
+    public ResponseEntity<List<ReservaResponseDTO>> getAll(){
         return ResponseEntity.ok(reservaService.getAll());
     }
 
     @PutMapping("/{id}")
-    private ResponseEntity<ReservaResponseDTO> update(@PathVariable long id,
-                                                      @RequestBody ReservaRequestDTO dto){
+    public ResponseEntity<ReservaResponseDTO> update(@PathVariable long id,
+                                                      @Valid @RequestBody ReservaRequestDTO dto){
         return ResponseEntity.ok(reservaService.update(dto,id));
     }
 
     @DeleteMapping("/{id}")
-    private void  cancelar(@PathVariable long id){
+    public void  cancelar(@PathVariable long id){
         reservaService.cancelar(id);
     }
 }

@@ -11,6 +11,9 @@ import com.example.backend.usuario.UsuarioRepository;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,9 +48,6 @@ public class ReservaService {
 
     @Transactional
     public ReservaResponseDTO create(ReservaRequestDTO dto){
-        if(!dto.fechaSalida().isAfter(dto.fechaEntrada())){
-            throw new IllegalArgumentException("La fecha de salida debe ser posterior a la entrada");
-        }
 
         if(reservaRepository.existsByHabitacionIdAndFechaEntradaLessThanEqualAndFechaSalidaGreaterThanEqualAndEstado(
                 dto.habitacionId(),
@@ -73,9 +73,21 @@ public class ReservaService {
 
     @Transactional
     public ReservaResponseDTO update(ReservaRequestDTO dto, long id){
-        //obetenr id y rol de la session
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof Long userId)) {
+            throw new AccessDeniedException("No autenticado");
+        }
+        boolean esAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
         Reserva r = reservaRepository.findByIdAndEstado(id, EstadoReserva.CONFIRMADA).orElseThrow(
                 ()->new EntityNotFoundException("No existe la reserva a actualizar o fue cancelada"));
+
+        if (!esAdmin && r.getUsuario().getId() != userId) {
+            throw new AccessDeniedException("No puede editar esta reserva");
+        }
+        long nuevoUsuarioId = esAdmin ? dto.usuarioId() : userId;
+
         if(!dto.fechaSalida().isAfter(dto.fechaEntrada())){
             throw new IllegalArgumentException("La fecha de salida debe ser posterior a la entrada");
         }
@@ -87,7 +99,7 @@ public class ReservaService {
                 EstadoReserva.CONFIRMADA)){
             throw new EntityExistsException("Horario no disponible");
         };
-        Usuario u = usuarioRepository.findById(dto.usuarioId()).orElseThrow(()-> new EntityNotFoundException("No existe el usuario"));
+        Usuario u = usuarioRepository.findById(nuevoUsuarioId).orElseThrow(()-> new EntityNotFoundException("No existe el usuario"));
 
         Habitacion h = habitacionRepository.findById(dto.habitacionId()).orElseThrow(()-> new EntityNotFoundException("No existe el numero de habitacion"));
 
@@ -104,8 +116,20 @@ public class ReservaService {
 
     @Transactional
     public void cancelar(long id){
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof Long userId)) {
+            throw new AccessDeniedException("No autenticado");
+        }
+        boolean esAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+
         Reserva r = reservaRepository.findById(id).orElseThrow(
                 ()->new EntityNotFoundException("No existe la reserva a cancelar"));
+
+        if (!esAdmin && r.getUsuario().getId() != userId) {
+            throw new AccessDeniedException("No puede cancelar esta reserva");
+        }
+
         r.setEstado(EstadoReserva.CANCELADA);
         reservaRepository.save(r);
     }
