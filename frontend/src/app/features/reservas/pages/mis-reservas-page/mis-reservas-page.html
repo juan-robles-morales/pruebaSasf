@@ -1,0 +1,101 @@
+<section class="reservas-page">
+      <header class="page-header">
+        <h1>{{ isAdmin() ? 'Todas las Reservas' : 'Mis Reservas' }}</h1>
+        <button type="button" (click)="openCreateForm()">+ Nueva reserva</button>
+      </header>
+
+      @if (error(); as errorMsg) {
+        <p role="alert">{{ errorMsg }}</p>
+      }
+
+      @if (showForm()) {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="reserva-form">
+          <h2>{{ editingReserva() ? 'Editar reserva #' + editingReserva()!.id : 'Nueva reserva' }}</h2>
+
+          <div>
+            <label for="habitacionId">ID Habitación</label>
+            <input id="habitacionId" type="number" min="1" formControlName="habitacionId" />
+          </div>
+
+          <div>
+            <label for="fechaEntrada">Fecha entrada</label>
+            <input id="fechaEntrada" type="date" formControlName="fechaEntrada" />
+          </div>
+
+          <div>
+            <label for="fechaSalida">Fecha salida</label>
+            <input id="fechaSalida" type="date" formControlName="fechaSalida" />
+          </div>
+
+          @if (form.errors?.['rangoInvalido'] && form.controls.fechaSalida.touched) {
+            <small>La fecha de salida debe ser posterior a la de entrada.</small>
+          }
+
+          <div>
+            <label for="metodoPago">Método de pago</label>
+            <select id="metodoPago" formControlName="metodoPago">
+              @for (metodo of metodosPago; track metodo) {
+                <option [value]="metodo">{{ metodo }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="actions">
+            <button type="submit" [disabled]="form.invalid || saving()">
+              {{ saving() ? 'Guardando...' : 'Guardar' }}
+            </button>
+            <button type="button" (click)="closeForm()" [disabled]="saving()">Cancelar</button>
+          </div>
+        </form>
+      }
+
+      @if (loading()) {
+        <p>Cargando reservas...</p>
+      } @else if (reservasVisibles().length === 0) {
+        <p>No hay reservas registradas todavía.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              @if (isAdmin()) {
+                <th>Huésped</th>
+              }
+              <th>Habitación</th>
+              <th>Capacidad</th>
+              <th>Entrada</th>
+              <th>Salida</th>
+              <th>Estado</th>
+              <th>Total</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reserva of reservasVisibles(); track reserva.id) {
+              <tr>
+                <td>{{ reserva.id }}</td>
+                @if (isAdmin()) {
+                  <td>{{ reserva.usuarioNombre }}</td>
+                }
+                <td>#{{ reserva.habitacionNumero }}</td>
+                <td>{{ reserva.capacidad }} pers.</td>
+                <td>{{ reserva.fechaEntrada }}</td>
+                <td>{{ reserva.fechaSalida }}</td>
+                <td>{{ reserva.estado }}</td>
+                <td>{{ reserva.precioTotal | currency }}</td>
+                <td>
+                  @if (reserva.estado !== 'CANCELADA' && reserva.estado !== 'FINALIZADA') {
+                    <button type="button" (click)="openEditForm(reserva)" [disabled]="saving()">
+                      Editar
+                    </button>
+                    <button type="button" (click)="onCancelar(reserva.id)" [disabled]="saving()">
+                      Cancelar
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+</section>

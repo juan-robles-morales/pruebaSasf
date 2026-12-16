@@ -14,7 +14,12 @@ export const routes: Routes = [
     component: MainLayout,
     canActivate: [authGuard],
     children: [
-      // Aqui van las rutas protegidas 
+      { path: '', redirectTo: 'mis-reservas', pathMatch: 'full' },
+      {
+        path: 'mis-reservas',
+        loadChildren: () =>
+          import('./features/reservas/reservas.routes').then((m) => m.RESERVAS_ROUTES),
+      }, 
     ],
   },
   { path: '**', redirectTo: 'auth/login' },
