@@ -16,7 +16,7 @@ public record UsuarioRequestDTO(
         @NotBlank(message = "Ingrese una contraseña")
         String password,
 
-        @Null(message = "Envie un valido")
+        @NotBlank(message = "Envie un valido")
         RolUsuario rolUsuario
 ) {
 }

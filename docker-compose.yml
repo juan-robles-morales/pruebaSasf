@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: dbDemo
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: tu_password
+      POSTGRES_DB: demoDB
+    ports:
+      - "5431:5432"
+    volumes:
+      - pgdata_demo_v2:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d demoDB"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: backendDemo
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/demoDB
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: tu_password
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      JWT_SECRET: miclavesecreatadetreintaydoscarcateresoquizasunpocomas
+      JWT_EXPIRATION_MS: 86400000
+    networks:
+      - app_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontendDemo
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "4200:80"
+    networks:
+      - app_network
+
+volumes:
+  pgdata_demo_v2:
+
+networks:
+  app_network:
+    driver: bridge

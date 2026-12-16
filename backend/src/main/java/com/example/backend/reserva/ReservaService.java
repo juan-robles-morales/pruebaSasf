@@ -151,6 +151,6 @@ public class ReservaService {
 
     private double calcularMonto(LocalDate fechaInicio , LocalDate fechaFinal, double tarifa){
         long numNoches = ChronoUnit.DAYS.between(fechaInicio, fechaFinal);
-        return tarifa * (numNoches+1);
+        return tarifa * numNoches;
     }
 }

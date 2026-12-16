@@ -6,8 +6,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function parseRol(value: unknown): RolUsuario {
-  if(value === 'HUESPED' || value === 'ADMIN') return value;
-  throw new Error('Rol de usuario invalido');
+  if (typeof value !== 'string') {
+    throw new Error(`Rol de usuario inválido: ${String(value)}`);
+  }
+
+  const normalized = value.trim().toUpperCase().replace(/^ROLE?_/, '');
+
+  if (normalized === 'HUESPED' || normalized === 'ADMIN') {
+    return normalized;
+  }
+
+  throw new Error(`Rol de usuario inválido: ${value}`);
 }
 
 export function toUsuario(raw: unknown): Usuario {
@@ -17,7 +26,7 @@ export function toUsuario(raw: unknown): Usuario {
     id: Number(raw['id']?? 0),
     nombre: String(raw['nombre']?? ''),
     email: String(raw['email']?? ''),
-    rolUsuario: parseRol(raw['rolUsuario'])
+    rolUsuario: parseRol(raw['rol'] ?? raw['rolUsuario'])
   }
 }
 

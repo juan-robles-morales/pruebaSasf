@@ -25,7 +25,7 @@ public class ControllerReserva {
     @Operation(summary = "Obtener reserva por id")
     @ApiResponse(responseCode = "404", description = "No existe", content = @Content)
     @GetMapping("/{id}")
-    public ResponseEntity<ReservaResponseDTO> getById(@PathVariable long id){
+    public ResponseEntity<ReservaResponseDTO> getById(@PathVariable("id") long id){
         return ResponseEntity.ok(reservaService.getById(id));
     }
 
@@ -44,7 +44,7 @@ public class ControllerReserva {
             @ApiResponse(responseCode = "409", description = "Horario no disponible", content = @Content)
     })
     @PutMapping("/{id}")
-    public ResponseEntity<ReservaResponseDTO> update(@PathVariable long id,
+    public ResponseEntity<ReservaResponseDTO> update(@PathVariable("id") long id,
                                                       @Valid @RequestBody ReservaRequestDTO dto){
         return ResponseEntity.ok(reservaService.update(dto,id));
     }
@@ -52,7 +52,7 @@ public class ControllerReserva {
     @Operation(summary = "Cancelar reserva")
     @ApiResponse(responseCode = "200", description = "Reserva cancelada")
     @DeleteMapping("/{id}")
-    public void  cancelar(@PathVariable long id){
+    public void  cancelar(@PathVariable("id") long id){
         reservaService.cancelar(id);
     }
 }

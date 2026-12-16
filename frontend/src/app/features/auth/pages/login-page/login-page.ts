@@ -69,7 +69,10 @@ export class LoginPageComponent {
       )
       .subscribe({
         next: () => void this.router.navigate([this.authService.getDefaultRouteForRole()]),
-        error: () => this.errorMessage.set('Correo o contraseña incorrectos.'),
+        error: (err) => {
+  console.error('ERROR REAL EN LOGIN:', err);
+  this.errorMessage.set('Correo o contraseña incorrectos.');
+},
       });
   }
 }

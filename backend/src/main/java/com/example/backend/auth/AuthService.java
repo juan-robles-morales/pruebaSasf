@@ -23,7 +23,6 @@ public class AuthService {
     public AuthResponseDTO login(UserLoginRequestDTO dto){
         Usuario user = userRepository.findByEmail(dto.email())
                 .orElseThrow(() -> new BadCredentialsException("Credenciales inválidas"));
-
         if (!passwordEncoder.matches(dto.password(), user.getPassword())) {
             throw new BadCredentialsException("Credenciales inválidas");
         }

@@ -40,17 +40,19 @@ public class HabitacionService {
         habitacion.setNumero(dto.numero());
         habitacion.setCantidad(dto.cantidad());
         habitacion.setTarifa(dto.tarifa());
+        habitacion.setEstadoHabitacion(dto.estadoHabitacion());
 
         return toResponse(habitacionRepository.save(habitacion));
     }
 
     @Transactional
-    public HabitacionResponseDTO update(HabitacionRequestDTO dto, long id){
+    public HabitacionResponseDTO update( long id, HabitacionRequestDTO dto){
         Habitacion habitacion = habitacionRepository.findById(id).orElseThrow(
                 ()->new EntityNotFoundException("No existe la habitacion"));
         habitacion.setNumero(dto.numero());
         habitacion.setCantidad(dto.cantidad());
         habitacion.setTarifa(dto.tarifa());
+        habitacion.setEstadoHabitacion(dto.estadoHabitacion());
 
         return toResponse(habitacionRepository.save(habitacion));
     }
