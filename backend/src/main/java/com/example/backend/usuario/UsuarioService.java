@@ -1,5 +1,6 @@
 package com.example.backend.usuario;
 
+import com.example.backend.reserva.Reserva;
 import com.example.backend.reserva.dto.ReservaResponseDTO;
 import com.example.backend.usuario.dto.UsuarioRequestDTO;
 import com.example.backend.usuario.dto.UsuarioResponseDTO;
@@ -10,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -60,35 +62,15 @@ public class UsuarioService {
     public void deleteById(long id){
         Usuario u = usuarioRepository.findById(id).orElseThrow(
                 ()->new EntityNotFoundException("No existe el usuario a eliminar"));
-        if(u.getReservas().stream().count() >0){
-            throw new IllegalArgumentException("El usuario tiene reservas relacionadas, no se puede eliminar");
-        }
         usuarioRepository.deleteById(id);
     }
 
     private UsuarioResponseDTO toResponse(Usuario u){
-
-            List<ReservaResponseDTO> reservas = u.getReservas().stream()
-                    .map( reserva ->
-                        new ReservaResponseDTO(
-                                reserva.getId(),
-                                u.getId(),
-                                u.getNombre(),
-                                reserva.getHabitacion().getId(),
-                                reserva.getHabitacion().getNumero(),
-                                reserva.getCapacidad(),
-                                reserva.getFechaEntrada(),
-                                reserva.getFechaSalida(),
-                                reserva.getEstado(),
-                                reserva.getPrecioTotal()
-                        )
-                    ).toList();
         return new UsuarioResponseDTO(
                 u.getId(),
                 u.getNombre(),
                 u.getEmail(),
-                u.getRolUsuario(),
-                reservas
+                u.getRolUsuario()
         );
     }
 }

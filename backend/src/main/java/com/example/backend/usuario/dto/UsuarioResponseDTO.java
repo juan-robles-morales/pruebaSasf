@@ -10,9 +10,6 @@ public record UsuarioResponseDTO(
         long id,
         String nombre,
         String email,
-        @Null
-        RolUsuario rolUsuario,
-        @Null
-        List<ReservaResponseDTO> reservas
+        RolUsuario rolUsuario
 ) {
 }

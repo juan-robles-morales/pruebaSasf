@@ -2,6 +2,7 @@ package com.example.backend.usuario;
 
 import com.example.backend.usuario.dto.UsuarioRequestDTO;
 import com.example.backend.usuario.dto.UsuarioResponseDTO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,9 +25,14 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.getAll());
     }
 
+    @PostMapping()
+    private ResponseEntity<UsuarioResponseDTO> create( @RequestBody UsuarioRequestDTO dto){
+        return ResponseEntity.ok(usuarioService.create(dto));
+    }
+
     @PutMapping("/{id}")
     private ResponseEntity<UsuarioResponseDTO> update(@PathVariable long id,
-                                                     @RequestBody UsuarioRequestDTO dto){
+                                                     @Valid @RequestBody UsuarioRequestDTO dto){
         return ResponseEntity.ok(usuarioService.update(dto,id));
     }
 

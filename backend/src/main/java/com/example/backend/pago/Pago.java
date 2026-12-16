@@ -20,7 +20,7 @@ public class Pago {
     private long id;
 
     @ManyToOne(fetch =FetchType.LAZY)
-    @JoinColumn(name="reserva_id",nullable = false)
+    @JoinColumn(name="reserva_id",nullable = false, unique = true)
     private Reserva reserva;
 
     @Column(nullable = false)

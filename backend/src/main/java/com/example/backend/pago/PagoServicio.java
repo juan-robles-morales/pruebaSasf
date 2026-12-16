@@ -22,7 +22,6 @@ import java.util.List;
 public class PagoServicio {
     private final PagoRepository pagoRepository;
     private final ReservaRepository reservaRepository;
-    private final UsuarioRepository usuarioRepository;
 
     @Transactional(readOnly = true)
     public List<PagoResponseDTO> getAll(){
@@ -60,20 +59,27 @@ public class PagoServicio {
         pago.setEstado(dto.estado());
         pago.setMetodo(dto.metodo());
         pago.setMonto(r.getPrecioTotal());
-
-
         return toResponse(pagoRepository.save(pago));
     }
 
     @Transactional
     public void deleteById(long id){
-
         if(pagoRepository.existsById(id)){
             pagoRepository.deleteById(id);
         }
-
     }
 
+    @Transactional
+    public PagoResponseDTO crearPagoInmediato(Reserva reserva, MetodoPago metodo) { // Cambia String por tu enum si metodo es Enum
+        Pago p = new Pago();
+        p.setReserva(reserva);
+        p.setMonto(reserva.getPrecioTotal());
+        p.setEstado(EstadoPago.COMPLETADO);
+        p.setFechaHora(LocalDateTime.now());
+        p.setMetodo(metodo);
+
+        return toResponse(pagoRepository.save(p));
+    }
 
     private PagoResponseDTO toResponse(Pago p){
         return new PagoResponseDTO(
@@ -84,6 +90,5 @@ public class PagoServicio {
         p.getEstado(),
         p.getMonto()) ;
     }
-
 
 }

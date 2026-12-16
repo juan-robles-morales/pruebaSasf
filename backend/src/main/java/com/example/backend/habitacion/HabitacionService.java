@@ -1,19 +1,13 @@
 package com.example.backend.habitacion;
 
 import com.example.backend.habitacion.dto.HabitacionRequestDTO;
-import com.example.backend.habitacion.dto.HabitacionrResponseDTO;
-import com.example.backend.pago.EstadoPago;
-import com.example.backend.pago.Pago;
-import com.example.backend.pago.dto.PagoRequestDTO;
-import com.example.backend.pago.dto.PagoResponseDTO;
-import com.example.backend.reserva.Reserva;
+import com.example.backend.habitacion.dto.HabitacionResponseDTO;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -23,13 +17,13 @@ public class HabitacionService {
     private final HabitacionRepository habitacionRepository;
 
     @Transactional(readOnly = true)
-    public List<HabitacionrResponseDTO> getAll(){
+    public List<HabitacionResponseDTO> getAll(){
         return habitacionRepository.findAll().stream().
                 map(this::toResponse).toList();
     }
 
     @Transactional(readOnly = true)
-    public HabitacionrResponseDTO getById(long id){
+    public HabitacionResponseDTO getById(long id){
         if(!habitacionRepository.existsById(id)){
             throw new EntityExistsException("La habitacion no se encuentra reistrada");
         }
@@ -37,7 +31,7 @@ public class HabitacionService {
     }
 
     @Transactional
-    public HabitacionrResponseDTO create(HabitacionRequestDTO dto){
+    public HabitacionResponseDTO create(HabitacionRequestDTO dto){
         if(habitacionRepository.existsByNumero(dto.numero())){
             throw new EntityExistsException("Ya existe una hbaitacion con ese numero");
         }
@@ -51,7 +45,7 @@ public class HabitacionService {
     }
 
     @Transactional
-    public HabitacionrResponseDTO update(HabitacionRequestDTO dto, long id){
+    public HabitacionResponseDTO update(HabitacionRequestDTO dto, long id){
         Habitacion habitacion = habitacionRepository.findById(id).orElseThrow(
                 ()->new EntityNotFoundException("No existe la habitacion"));
         habitacion.setNumero(dto.numero());
@@ -69,8 +63,8 @@ public class HabitacionService {
     }
 
 
-    private HabitacionrResponseDTO toResponse(Habitacion h){
-        return new HabitacionrResponseDTO(
+    private HabitacionResponseDTO toResponse(Habitacion h){
+        return new HabitacionResponseDTO(
             h.getId(),
             h.getNumero(),
             h.getCantidad(),
