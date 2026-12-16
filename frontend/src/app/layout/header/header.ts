@@ -8,7 +8,6 @@ import { AuthService } from '../../core/services/auth.service';
   template: `
     <header class="navbar">
       <a routerLink="/" class="brand">HotelApp</a>
-
       <nav>
         <a routerLink="/habitaciones" routerLinkActive="active">Habitaciones</a>
 

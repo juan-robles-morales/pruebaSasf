@@ -28,7 +28,7 @@ public record ReservaRequestDTO(
         LocalDate fechaSalida,
 
         @Schema(description = "Método de pago")
-        @NotBlank(message = "Elija un metodo de pago valido")
+        @NotNull(message = "Elija un metodo de pago valido")
         MetodoPago metodoPago
 ) {
         @AssertTrue(message = "La fecha de salida debe ser posterior a la fecha de entrada")

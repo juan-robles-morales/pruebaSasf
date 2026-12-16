@@ -58,7 +58,7 @@ public class ReservaService {
         };
 
         Habitacion habitacion = habitacionRepository.findById(dto.habitacionId()).orElseThrow(
-                ()->new EntityNotFoundException("No existe la habitacion a actualizar"));;
+                ()->new EntityNotFoundException("No existe la habitacion que se solicita"));;
         Usuario usuario = usuarioRepository.getReferenceById(dto.usuarioId());
         Reserva r = new Reserva();
         r.setUsuario(usuario);

@@ -49,6 +49,11 @@ public class ControllerReserva {
         return ResponseEntity.ok(reservaService.update(dto,id));
     }
 
+    @PostMapping()
+    public ResponseEntity<ReservaResponseDTO> create(@Valid @RequestBody ReservaRequestDTO dto){
+        return ResponseEntity.ok(reservaService.create(dto));
+    }
+
     @Operation(summary = "Cancelar reserva")
     @ApiResponse(responseCode = "200", description = "Reserva cancelada")
     @DeleteMapping("/{id}")
