@@ -1,0 +1,94 @@
+<section class="admin-habitaciones-page">
+      <header class="page-header">
+        <h1>Gestión de Habitaciones</h1>
+        <button type="button" (click)="openCreateForm()">+ Nueva habitación</button>
+      </header>
+
+      @if (error(); as errorMsg) {
+        <p role="alert">{{ errorMsg }}</p>
+      }
+
+      @if (showForm()) {
+        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="habitacion-form">
+          <h2>{{ editingHabitacion() ? 'Editar habitación #' + editingHabitacion()!.numero : 'Nueva habitación' }}</h2>
+
+          <div>
+            <label for="numero">Número de habitación</label>
+            <input id="numero" type="number" min="1" formControlName="numero" />
+            @if (form.controls.numero.touched && form.controls.numero.invalid) {
+              <small>Escoja un número de habitación válido</small>
+            }
+          </div>
+
+          <div>
+            <label for="cantidad">Capacidad (personas)</label>
+            <input id="cantidad" type="number" min="1" formControlName="cantidad" />
+            @if (form.controls.cantidad.touched && form.controls.cantidad.invalid) {
+              <small>La capacidad debe ser mayor a 0</small>
+            }
+          </div>
+
+          <div>
+            <label for="tarifa">Tarifa por noche</label>
+            <input id="tarifa" type="number" min="0" step="0.01" formControlName="tarifa" />
+            @if (form.controls.tarifa.touched && form.controls.tarifa.invalid) {
+              <small>La tarifa debe ser mayor o igual a 0</small>
+            }
+          </div>
+
+          <div>
+            <label for="estadoHabitacion">Estado</label>
+            <select id="estadoHabitacion" formControlName="estadoHabitacion">
+              @for (estado of estados; track estado) {
+                <option [value]="estado">{{ estado }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="actions">
+            <button type="submit" [disabled]="form.invalid || saving()">
+              {{ saving() ? 'Guardando...' : 'Guardar' }}
+            </button>
+            <button type="button" (click)="closeForm()" [disabled]="saving()">Cancelar</button>
+          </div>
+        </form>
+      }
+
+      @if (loading()) {
+        <p>Cargando habitaciones...</p>
+      } @else if (habitaciones().length === 0) {
+        <p>No hay habitaciones registradas.</p>
+      } @else {
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Número</th>
+              <th>Capacidad</th>
+              <th>Tarifa</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (hab of habitaciones(); track hab.id) {
+              <tr>
+                <td>{{ hab.id }}</td>
+                <td>#{{ hab.numero }}</td>
+                <td>{{ hab.cantidad }} pers.</td>
+                <td>{{ hab.tarifa | currency }}</td>
+                <td>{{ hab.estadoHabitacion }}</td>
+                <td>
+                  <button type="button" (click)="openEditForm(hab)" [disabled]="saving()">
+                    Editar
+                  </button>
+                  <button type="button" (click)="onDelete(hab.id)" [disabled]="saving()">
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>

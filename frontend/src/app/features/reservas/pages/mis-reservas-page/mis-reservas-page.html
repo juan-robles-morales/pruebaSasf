@@ -84,7 +84,7 @@
                 <td>{{ reserva.estado }}</td>
                 <td>{{ reserva.precioTotal | currency }}</td>
                 <td>
-                  @if (reserva.estado !== 'CANCELADA' && reserva.estado !== 'FINALIZADA') {
+                  @if (reserva.estado !== 'CANCELADA' && reserva.estado !== 'COMPLETADA') {
                     <button type="button" (click)="openEditForm(reserva)" [disabled]="saving()">
                       Editar
                     </button>
