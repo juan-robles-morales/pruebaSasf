@@ -2,11 +2,12 @@ package com.example.backend.reserva;
 
 import com.example.backend.habitacion.Habitacion;
 import com.example.backend.habitacion.HabitacionRepository;
+import com.example.backend.pago.MetodoPago;
+import com.example.backend.pago.PagoServicio;
 import com.example.backend.reserva.dto.ReservaRequestDTO;
 import com.example.backend.reserva.dto.ReservaResponseDTO;
 import com.example.backend.usuario.Usuario;
 import com.example.backend.usuario.UsuarioRepository;
-import com.example.backend.usuario.UsuarioService;
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +23,8 @@ import java.util.List;
 public class ReservaService {
     private final ReservaRepository reservaRepository;
     private final UsuarioRepository usuarioRepository;
-    private final HabitacionRepository habitacionRespository;
-    private final UsuarioService usuarioService;
+    private final HabitacionRepository habitacionRepository;
+    private final PagoServicio pagoservice;
 
     @Transactional(readOnly = true )
     public List<ReservaResponseDTO> getAll(){
@@ -36,49 +37,77 @@ public class ReservaService {
         return toResponse(reservaRepository.findById(id).orElseThrow(EntityNotFoundException::new));
     }
 
+    @Transactional(readOnly = true)
+    public List<ReservaResponseDTO> getByUsuarioId(long id){
+        return reservaRepository.findByUsuarioId(id).stream().
+                map(this::toResponse).toList();
+    }
+
     @Transactional
     public ReservaResponseDTO create(ReservaRequestDTO dto){
+        if(!dto.fechaSalida().isAfter(dto.fechaEntrada())){
+            throw new IllegalArgumentException("La fecha de salida debe ser posterior a la entrada");
+        }
 
-        if(reservaRepository.existsByFechaEntradaLessThanEqualAndFechaSalidaGreaterThanEqual(dto.fechaSalida(), dto.fechaEntrada())){
-            throw new EntityExistsException("Conflicto horario choca con otra reserva");
+        if(reservaRepository.existsByHabitacionIdAndFechaEntradaLessThanEqualAndFechaSalidaGreaterThanEqualAndEstado(
+                dto.habitacionId(),
+                dto.fechaSalida(),
+                dto.fechaEntrada(),
+                EstadoReserva.CONFIRMADA)){
+            throw new EntityExistsException("Horario no disponible");
         };
 
-        Habitacion habitacion = habitacionRespository.getReferenceById(dto.habitacionId());
+        Habitacion habitacion = habitacionRepository.findById(dto.habitacionId()).orElseThrow(
+                ()->new EntityNotFoundException("No existe la habitacion a actualizar"));;
         Usuario usuario = usuarioRepository.getReferenceById(dto.usuarioId());
         Reserva r = new Reserva();
         r.setUsuario(usuario);
         r.setHabitacion(habitacion);
         r.setFechaEntrada(dto.fechaEntrada());
         r.setFechaSalida(dto.fechaSalida());
-        r.setEstado(dto.estado());
-        r.setPrecioTotal(calcularMonto(dto.fechaEntrada(), dto.fechaSalida()));
+
+        r.setPrecioTotal(calcularMonto(dto.fechaEntrada(), dto.fechaSalida(),habitacion.getTarifa()));
 
         return toResponse(reservaRepository.save(r));
     }
 
     @Transactional
     public ReservaResponseDTO update(ReservaRequestDTO dto, long id){
+        //obetenr id y rol de la session
+        Reserva r = reservaRepository.findByIdAndEstado(id, EstadoReserva.CONFIRMADA).orElseThrow(
+                ()->new EntityNotFoundException("No existe la reserva a actualizar o fue cancelada"));
+        if(!dto.fechaSalida().isAfter(dto.fechaEntrada())){
+            throw new IllegalArgumentException("La fecha de salida debe ser posterior a la entrada");
+        }
+        if(reservaRepository.existsByHabitacionIdAndIdNotAndFechaEntradaLessThanEqualAndFechaSalidaGreaterThanEqualAndEstado(
+                dto.habitacionId(),
+                id,
+                dto.fechaSalida(),
+                dto.fechaEntrada(),
+                EstadoReserva.CONFIRMADA)){
+            throw new EntityExistsException("Horario no disponible");
+        };
         Usuario u = usuarioRepository.findById(dto.usuarioId()).orElseThrow(()-> new EntityNotFoundException("No existe el usuario"));
-        //comparar el usuario sea el dueño
-        Reserva r = reservaRepository.findById(id).orElseThrow(
-                ()->new EntityNotFoundException("No existe la reserva a actualizar"));
 
-        Habitacion h = habitacionRespository.findById(dto.habitacionId()).orElseThrow(()-> new EntityNotFoundException("No existe el usuario"));
+        Habitacion h = habitacionRepository.findById(dto.habitacionId()).orElseThrow(()-> new EntityNotFoundException("No existe el numero de habitacion"));
 
         r.setUsuario(u);
         r.setHabitacion(h);
         r.setFechaEntrada(dto.fechaEntrada());
         r.setFechaSalida(dto.fechaSalida());
-        r.setPrecioTotal(calcularMonto(dto.fechaEntrada(), dto.fechaSalida()));
+        r.setPrecioTotal(calcularMonto(dto.fechaEntrada(), dto.fechaSalida(),h.getTarifa()));
+
+        Reserva reservaGuardada = reservaRepository.save(r);
+        pagoservice.crearPagoInmediato(reservaGuardada, MetodoPago.TARJETA);
         return toResponse(reservaRepository.save(r));
     }
 
     @Transactional
-    public void deleteById(long id){
+    public void cancelar(long id){
         Reserva r = reservaRepository.findById(id).orElseThrow(
-                ()->new EntityNotFoundException("No existe la reserva a eliminar"));
-
-        reservaRepository.deleteById(id);
+                ()->new EntityNotFoundException("No existe la reserva a cancelar"));
+        r.setEstado(EstadoReserva.CANCELADA);
+        reservaRepository.save(r);
     }
 
     private ReservaResponseDTO toResponse(Reserva reserva) {
@@ -96,8 +125,8 @@ public class ReservaService {
         );
     }
 
-    private long calcularMonto(LocalDate fechaInicio , LocalDate fechaFinal){
+    private double calcularMonto(LocalDate fechaInicio , LocalDate fechaFinal, double tarifa){
         long numNoches = ChronoUnit.DAYS.between(fechaInicio, fechaFinal);
-        return numNoches+1;
+        return tarifa * (numNoches+1);
     }
 }

@@ -32,7 +32,7 @@ public class ControllerReserva {
     }
 
     @DeleteMapping("/{id}")
-    private void  deleteById(@PathVariable long id){
-        reservaService.deleteById(id);
+    private void  cancelar(@PathVariable long id){
+        reservaService.cancelar(id);
     }
 }

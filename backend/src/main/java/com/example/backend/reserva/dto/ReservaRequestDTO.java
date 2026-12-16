@@ -1,8 +1,8 @@
 package com.example.backend.reserva.dto;
 
+import com.example.backend.pago.MetodoPago;
 import com.example.backend.reserva.EstadoReserva;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Null;
+import jakarta.validation.constraints.*;
 
 import java.time.LocalDate;
 
@@ -13,13 +13,21 @@ public record ReservaRequestDTO(
         @NotNull(message = "La habitación es obligatoria")
         long habitacionId,
 
-        @NotNull(message = "lA fecha y hota entrada es obligatoria")
+        @FutureOrPresent(message = "La fecha no puede ser anterior a hoy")
+        @NotNull(message = "La fecha de entrada es obligatoria")
         LocalDate fechaEntrada,
 
-        @NotNull(message = "La Fecha y hora de salida es obligatoria")
+        @Future(message = "La fecha no puede ser hoy o anterior")
+        @NotNull(message = "La Fecha  de salida es obligatoria")
         LocalDate fechaSalida,
 
-        @Null
-        EstadoReserva estado
+        MetodoPago metodoPago
 ) {
+        @AssertTrue(message = "La fecha de salida debe ser posterior a la fecha de entrada")
+        public boolean isRangoFechasValido() {
+                if (fechaEntrada == null || fechaSalida == null) {
+                        return true;
+                }
+                return fechaSalida.isAfter(fechaEntrada);
+        }
 }
