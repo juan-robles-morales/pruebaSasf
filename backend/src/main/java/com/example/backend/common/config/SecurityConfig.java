@@ -1,5 +1,7 @@
-package com.example.backend.common.security;
+package com.example.backend.common.config;
 
+import com.example.backend.common.security.JwtFilter;
+import com.example.backend.common.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

@@ -6,7 +6,7 @@ public record HabitacionResponseDTO(
         long id,
         int numero,
         int cantidad,
-        double tarfia,
+        double tarifa,
         EstadoHabitacion estadoHabitacion
 ) {
 }

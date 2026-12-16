@@ -15,7 +15,6 @@ public record HabitacionRequestDTO(
         @PositiveOrZero(message = "La tarifa de ser positiva")
         double tarifa,
 
-        @Null
         EstadoHabitacion estadoHabitacion
 ) {
 }
